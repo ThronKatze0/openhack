@@ -1,0 +1,21 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091"
+	},
+	"id": "winklerv.openhack",
+	"name": "OpenHack",
+	"version": "v1.0.0",
+	"developer": "winklerv",
+	"description": "Open-source mod menu: noclip, speedhack, replays, hitboxes, FPS/TPS bypass and 180+ more features.",
+	"links": {
+		"source": "https://github.com/ThronKatze0/openhack"
+	},
+	"tags": [
+		"cheat",
+		"utility",
+		"gameplay",
+		"customization",
+		"interface"
+	]
+}

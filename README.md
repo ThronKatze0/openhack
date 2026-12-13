@@ -1,0 +1,173 @@
+<div align="center">
+
+<img src="logo.png" width="128" alt="OpenHack logo">
+
+# OpenHack
+
+**An open-source mod menu for Geometry Dash.**
+
+180+ features in one fast, keyboard-friendly overlay: noclip, speedhack, replays, hitboxes,
+FPS and TPS bypass, a configurable status display, and plenty more.
+
+[![Geometry Dash 2.2091](https://img.shields.io/badge/Geometry%20Dash-2.2091-f5c518?style=flat-square)](https://store.steampowered.com/app/322170/Geometry_Dash/)
+[![Geode 6.1.0](https://img.shields.io/badge/Geode-6.1.0-8b5cf6?style=flat-square)](https://geode-sdk.org)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078d4?style=flat-square)](#installation)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ec407a?style=flat-square)](LICENSE)
+
+[Installation](#installation) · [Usage](#usage) · [Features](#features) · [Building](#building-from-source) · [Contributing](#contributing)
+
+</div>
+
+---
+
+## Highlights
+
+- **Everything in one place.** Fourteen windows that open with one key (Tab by default) and line up across the screen at any resolution.
+- **Fast to use.** Search box, right-click options on every row, and a key binding for any feature.
+- **Cheat-aware.** Rulesets decide which features count as cheats. A cheat indicator and *Auto Safe Mode* keep cheated runs from saving.
+- **Replays.** Inputs are recorded per physics tick and survive practice checkpoints. Replays are plain JSON files.
+- **Physics control.** Run physics at any TPS, unlock FPS, lock delta, and use a frame stepper with step-back.
+- **Make it yours.** Accent, background, row and text colours, interface scale and animation speed.
+
+## Installation
+
+1. Install [Geode](https://geode-sdk.org) for Geometry Dash 2.2091.
+2. Download `winklerv.openhack.geode` from the [latest release](https://github.com/ThronKatze0/openhack/releases/latest).
+3. Copy it into `Geometry Dash/geode/mods/` and start the game.
+
+## Usage
+
+| Action | How |
+|---|---|
+| Open or close the menu | **Tab** (change it under *OpenHack → Miscellaneous*) |
+| Open a feature's options | Right-click the row, or click the triangle in its corner |
+| Bind a feature to a key | *Keybinds* window → *Choose Hack to Set*, then *Choose Keybind* |
+| Find a feature | Type in the search box at the top of the *OpenHack* window |
+| Rearrange windows | Drag the title bars. *Sort Interface* puts them back. |
+
+Settings are saved when the menu closes and whenever the game saves.
+
+## Features
+
+<details>
+<summary><b>Level</b>: noclip, hitboxes, trajectory, StartPos switcher, frame stepper and more (44)</summary>
+
+0% Practice Complete · Allow Pause Buffering · All Modes Platformer · Auto Clicker · Auto Deafen · Auto Kill ·
+Auto Music Sync · Auto Pickup Coins · Auto Song Download · Click Between Frames · Click Between Steps · Click on Steps ·
+Checkpoint Limit Bypass · Collect Coins in Practice · Confirm Exit / Full Reset / Normal / Practice / Reset · Force Ice ·
+Force Platformer · Frame Stepper · Hitbox Multiplier · Instant Complete · Jumpscare · Jump Hack · Noclip · Noclip Limits ·
+No Collision · Pause During Complete · Practice Bug Fix · Practice Music · Random Seed · Replay Last Checkpoint ·
+Respawn Time · Shipcopter · Show Hitboxes · Show Hitboxes on Death · Show Hitboxes Trail · Show Layout ·
+Show Trajectory · Show Triggers · Smart StartPos · StartPos Switcher
+
+</details>
+
+<details>
+<summary><b>Cosmetic</b>: hide effects, trails, particles and the camera (48)</summary>
+
+Accurate Percentage · Ball Rotation Bug · Classic Particles · Classic Pulse · Classic Wave Trail · Coin Shower ·
+Frozen Animations · Hide Pause Button · Hide Pause Menu · Hide Player · Icon Randomiser · No Camera · No Camera Zoom ·
+No Circle Effect · No Dash Fire · No Death Effect · No Do Not Flip · No End Shake · No Ghost Trail · No Glow · No Mirror ·
+No New Best Popup · No Orb Ring · No Particles · No Particles Classic · No Portal Circle · No Portal Lightning · No Pulse ·
+No Respawn Flash · No Robot Fire · No Shaders · No Shake · No Spider Dash · No Swing Fire · No Trail · No Wave Pulse ·
+No Wave Trail · No Trail Behind Wave · Player 1 on Top · Player on Top · Show Total Attempts · Solid Wave Trail ·
+StartPos Reset Camera · Stop Triggers on Death · Trail Always On · Trail Cutting · Wave Pulse Size · Wave Trail on Death
+
+</details>
+
+<details>
+<summary><b>Status</b>: an on-screen display you can configure (24)</summary>
+
+Field Formatting · Font · Scale · Opacity · Hide Status · Message · Testmode · Cheat Indicator · FPS Counter ·
+CPS Counter · Best Run · Noclip Accuracy · Noclip Deaths · Attempts · Jumps · Percentage · Level Time · Session Time ·
+Clock · Frame Counter · Position · Velocity · Dead · Replay State
+
+</details>
+
+<details>
+<summary><b>Bypass</b>: unlocks and limits (11)</summary>
+
+Anti-Kick · Challenge Level · Keymaster · Main Levels · Music Customiser · Slider Limit · Text Length · Treasure Room ·
+Unlock Icons · Unlock Shops · Unlock Vaults
+
+</details>
+
+<details>
+<summary><b>Display</b>: FPS, TPS and physics (10)</summary>
+
+FPS · Unlock FPS · TPS · Unlock TPS · Physics Bypass · Physics Sync · Vertical Sync · Lock Delta · Real Time · Fullscreen
+
+</details>
+
+<details>
+<summary><b>Replay</b>: record and play back inputs (10)</summary>
+
+Record · Play · Filename · Auto-save · Save · New · Delete · Gameplay Options · Go to Level · Open Folder
+
+</details>
+
+<details>
+<summary><b>Universal, Speedhack, Cheat Safety, Interface, Utility, Screenshot, Keybinds</b></summary>
+
+- **Universal:** Allow Low Volume · Compact Lists · Custom Background · Fast Chests · Load Audio to Memory · Lock Cursor ·
+  Main Menu Play · No Music Fade Out · No Transition · Pitch Shifter · Thread Priority · Transition Customiser · Transparent Lists
+- **Speedhack:** Speed · Enabled · Speedhack Audio · Classic Mode
+- **Cheat Safety:** Ruleset · Disable Cheats · Auto Safe Mode · Safe Mode · Safe Mode Popup
+- **Interface:** Hide Endscreen Cheats · Hide Endscreen Extras · Hide Menu Snow · Hide Iconic on Pause · Hide RobsVault Shortcut
+- **Utility:** P1 Click · P2 Click · Uncomplete Level · Restart Level · Practice Mode · Options · Resources · AppData
+- **Screenshot:** Screenshot · Copy to Clipboard
+- **Keybinds:** Choose Keybind · Choose Hack to Set · View Keybinds · Remove Keybinds · Disable in Editor
+
+</details>
+
+### Files
+
+OpenHack writes these files to its Geode save folder:
+
+| Path | Contents |
+|---|---|
+| `screenshots/` | PNGs from the Screenshot window |
+| `replays/*.json` | Recorded replays, one input per physics tick |
+| `jumpscare.png` | Optional. If you add it, *Jumpscare* shows it instead of the built-in image. |
+
+## Building from source
+
+You need the [Geode CLI](https://docs.geode-sdk.org/getting-started/geode-cli) and the Geode SDK.
+
+**Windows** (Visual Studio or clang-cl):
+
+```sh
+geode sdk install
+geode sdk install-binaries
+geode build
+```
+
+**Linux** (cross-compiles with clang-cl, lld-link and xwin):
+
+```sh
+./build.sh            # first run downloads the SDK and cross tools (~1 GB)
+./build.sh --install  # also copies the .geode into your GD mods folder
+```
+
+Source layout:
+
+| File | Contents |
+|---|---|
+| `src/core.*` | Feature registry, settings, rulesets, Speedhack |
+| `src/ui.*` | ImGui menu, layout, animations, theme, key handling |
+| `src/level.cpp` | Level window: noclip, hitboxes, StartPos, frame stepper |
+| `src/cosmetic.cpp` | Cosmetic window |
+| `src/display.cpp` | FPS and TPS, physics patches, utility, screenshots |
+| `src/replay.cpp` | Replay recording and playback |
+| `src/status.cpp` | On-screen status labels |
+| `src/universal.cpp` | Universal, Cheat Safety, Interface |
+| `src/bypass.cpp` | Bypass |
+
+## Contributing
+
+Bug reports and pull requests are welcome. When you report a bug, include your GD and Geode versions, the features you
+had on, and the steps that cause it.
+
+## License
+
+[MIT](LICENSE). Not affiliated with RobTop Games.
