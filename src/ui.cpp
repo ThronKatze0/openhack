@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <map>
 #include <sstream>
+#include <windows.h>
 
 using namespace geode::prelude;
 
@@ -273,6 +274,14 @@ static bool onKey(KeyboardInputData& e) {
 	return used && !opt<bool>("misc.fallthrough", false);
 }
 
+// A window's DPI mode comes from the thread that creates it. If GD's main thread isn't per-monitor
+// aware, a scaled monitor (200% here) gives GD a half-size window that is stretched up and
+// everything, the menu most of all, is blurry. Mods load on the main thread before GD creates its
+// window, so make the thread per-monitor aware here; GD then renders at the real resolution.
+$execute {
+	SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+}
+
 $execute {
 	// runs before gd-imgui-cocos (priority 0), which would otherwise hand the menu key to ImGui
 	KeyboardInputEvent().listen(+[](KeyboardInputData& e) { return onKey(e); }, -100).leak();
@@ -355,8 +364,8 @@ struct Fly {
 };
 static std::map<std::string, Fly> s_fly;
 static double s_flySeed = -1;
-static float animDur() { return std::max(0.f, opt<float>("ui.anim-ms", 250.f) / 1000.f); }
-constexpr float STAGGER = 0.35f; // max extra delay, as a fraction of the duration
+static float animDur() { return std::max(0.f, opt<float>("ui.anim-time", 150.f) / 1000.f); }
+constexpr float STAGGER = 0.2f; // max extra delay, as a fraction of the duration
 
 static ImVec2 flyOffset(char const* name, float& alpha) {
 	float const dur = animDur();
@@ -473,9 +482,19 @@ static void drawIcon() {
 }
 
 static void frame() {
+	// The backend sizes ImGui from cocos's frame size, which is half the real pixels when cocos
+	// is in its retina mode (framebuffer 2x the frame). ImGui then rasterizes text at half
+	// resolution and it gets stretched: blurry. Like Mega Hack, take the real pixel size from the
+	// window; ImGui uses this scale as the font rasterizer density, so text is drawn 1:1.
+	auto& io = ImGui::GetIO();
+	RECT rc{};
+	if (GetClientRect(WindowFromDC(wglGetCurrentDC()), &rc) && rc.right > 0 && io.DisplaySize.x > 0) {
+		float const fb = float(rc.right) / io.DisplaySize.x;
+		io.DisplayFramebufferScale = {fb, fb};
+	}
 	drawIcon();
 	if (!s_open && !animating()) return;
-	float const dur = opt<float>("ui.anim-ms", 250.f) / 1000.f;
+	float const dur = opt<float>("ui.anim-time", 150.f) / 1000.f;
 	float const t = dur > 0 ? std::clamp(float(now() - s_toggledAt) / dur, 0.f, 1.f) : 1.f;
 	drawMenu(s_open ? t : 1 - t);
 }
@@ -555,8 +574,8 @@ static Reg r_scale{{.kind = Kind::Custom, .id = "ui.scale", .name = "Interface S
 		s_sortRequested = true;
 	}
 }}};
-static Reg r_anim{{.kind = Kind::Custom, .id = "ui.anim-ms", .name = "Animations", .window = W, .draw = [] {
-	ui::dragRow("##anim", "Animations %.0fms", opt<float>("ui.anim-ms", 250.f), 2.f, 0.f, 1000.f);
+static Reg r_anim{{.kind = Kind::Custom, .id = "ui.anim-time", .name = "Animations", .window = W, .draw = [] {
+	ui::dragRow("##anim", "Animations %.0fms", opt<float>("ui.anim-time", 150.f), 2.f, 0.f, 1000.f);
 }}};
 static Reg r_sort{{.kind = Kind::Button, .id = "sort", .name = "Sort Interface", .window = W,
 	.desc = "Snap every window back into columns", .action = [] { s_sortRequested = true; }}};
