@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="logo.png" width="128" alt="OpenHack logo">
+<img src="docs/screenshot.png" alt="OpenHack menu open over the Geometry Dash main menu">
 
 # OpenHack
 
