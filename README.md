@@ -31,9 +31,59 @@ FPS and TPS bypass, a configurable status display, and plenty more.
 
 ## Installation
 
-1. Install [Geode](https://geode-sdk.org) for Geometry Dash 2.2091.
-2. Download `winklerv.openhack.geode` from the [latest release](https://github.com/ThronKatze0/openhack/releases/latest).
-3. Copy it into `Geometry Dash/geode/mods/` and start the game.
+OpenHack isn't on the Geode mod browser, so you add it by hand. It takes about two minutes.
+
+### 1. Install Geode
+
+If you already use Geode mods, skip to step 2.
+
+1. Go to [geode-sdk.org](https://geode-sdk.org) and download the installer for your platform.
+2. Run it and point it at your Geometry Dash folder. On Steam: right-click Geometry Dash → *Manage* → *Browse local files*.
+3. Start the game. A **Geode** button appears on the main menu.
+
+> OpenHack needs **Geometry Dash 2.2091** and **Geode 6.1.0 or newer**, on Windows.
+
+### 2. Download OpenHack
+
+Open the [latest release](https://github.com/ThronKatze0/openhack/releases/latest) and download
+**`winklerv.openhack.geode`** under *Assets*. Don't unzip it: Geode loads the `.geode` file as it is.
+
+### 3. Put it in your mods folder
+
+**The easy way, from inside the game:**
+
+1. Start Geometry Dash and click the **Geode** button on the main menu.
+2. Click the **folder button** on the side of the mod list (hover to see *Open Mods Folder*). Your mods folder opens.
+3. Drag `winklerv.openhack.geode` into that folder.
+
+**Or find the folder yourself:**
+
+| Setup | Mods folder |
+|---|---|
+| Steam on Windows | `C:\Program Files (x86)\Steam\steamapps\common\Geometry Dash\geode\mods` |
+| Steam on Linux (Proton) | `~/.local/share/Steam/steamapps/common/Geometry Dash/geode/mods` |
+| Other install | `<your Geometry Dash folder>\geode\mods` |
+
+### 4. Restart the game
+
+Close Geometry Dash completely and start it again. In the game, press **Tab** to open OpenHack.
+
+### Updating
+
+Download the new `winklerv.openhack.geode` and replace the old file in the mods folder. Your settings are kept.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Nothing happens when I press Tab | Check that OpenHack is listed and enabled in the **Geode** menu. If it's there, rebind the menu key under *OpenHack → Miscellaneous*. |
+| Geode says the mod is outdated or unsupported | Your GD or Geode version doesn't match. Update Geode, and check which GD version the release targets. |
+| The file turned into a `.zip`, or a folder | Your browser or file manager unpacked it. Download it again and copy the `.geode` file itself. |
+| The game crashes on start | Remove the file from the mods folder and [open an issue](https://github.com/ThronKatze0/openhack/issues) with your Geode crash log (`geode/crashlogs`). |
+
+### Uninstalling
+
+Delete `winklerv.openhack.geode` from the mods folder.
 
 ## Usage
 
