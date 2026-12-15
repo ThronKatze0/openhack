@@ -27,7 +27,7 @@ static Reg d1{{.kind = Kind::Button, .id = "dev.inject", .name = "Inject DLL", .
 	if (LoadLibraryW(buf)) notify("Injected " + fs::path(buf).filename().string());
 	else notify(fmt::format("LoadLibrary failed ({})", GetLastError()), true);
 }}};
-static Reg d2{{.kind = Kind::Button, .id = "dev.snapshot", .half = true, .name = "Create Snapshot", .window = W,
+static Reg d2{{.kind = Kind::Button, .id = "dev.snapshot", .name = "Create Snapshot", .window = W,
 	.desc = "Saves the game, then copies the save files aside", .action = [] {
 		GameManager::get()->save(false);
 		LocalLevelManager::get()->save(false);
@@ -39,7 +39,7 @@ static Reg d2{{.kind = Kind::Button, .id = "dev.snapshot", .half = true, .name =
 			if (fs::exists(saves / f, ec) && fs::copy_file(saves / f, snapshotDir() / f, fs::copy_options::overwrite_existing, ec)) ++n;
 		notify(n ? fmt::format("Snapshot created ({} files)", n) : "Snapshot failed", n == 0);
 	}}};
-static Reg d3{{.kind = Kind::Button, .id = "dev.restore", .half = true, .name = "Restore Snapshot", .window = W,
+static Reg d3{{.kind = Kind::Button, .id = "dev.restore", .name = "Restore Snapshot", .window = W,
 	.desc = "Puts the snapshot's save files back and restarts the game", .action = [] {
 		std::error_code ec;
 		if (!fs::exists(snapshotDir() / SAVE_FILES[0], ec)) return notify("No snapshot", true);

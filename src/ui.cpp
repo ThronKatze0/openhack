@@ -26,16 +26,95 @@ static float s_scale = 1.f;                 // effective scale: fit-to-screen * 
 
 // Design size of one column at scale 1; the whole menu is scaled to fit the screen.
 constexpr float COL_W = 200.f, COL_GAP = 6.f, MARGIN = 6.f;
-static int columnCount() {
-	int n = 0;
-	for (auto& w : WINDOWS) n = std::max(n, w.column + 1);
-	return n;
+// Design heights at scale 1 (see applyStyle): 15px font, FramePadding.y 3, ItemSpacing.y 2, WindowPadding 3.
+constexpr float ROW_H = 15 + 2 * 3 + 2, WIN_EXTRA = (15 + 2 * 3) + 2 * 3 - 2; // title bar + padding - last spacing
+
+static std::vector<Item*> windowItems(char const* name) {
+	std::vector<Item*> v;
+	for (auto& it : items())
+		if (it.window == name) v.push_back(&it);
+	return v;
 }
+// Index of the first item of each row: two consecutive half items share a row.
+static std::vector<size_t> rowStarts(std::vector<Item*> const& list) {
+	std::vector<size_t> v;
+	for (size_t i = 0; i < list.size(); ++i) {
+		v.push_back(i);
+		if (list[i]->half && i + 1 < list.size() && list[i + 1]->half) ++i;
+	}
+	return v;
+}
+
+// A window, or the part of one that continues in the next column: its items [first, last).
+struct Piece {
+	WindowDef const* w;
+	int part;
+	size_t first, last;
+	int col;
+	float h; // design height
+};
+
+// Windows go down the columns in WINDOWS order; a new `column` hint starts a new column, a window
+// that doesn't fit below the previous one moves to the next, and one taller than the screen is split.
+// The column holding the tail of a split window stays open for the windows that follow.
+static std::vector<Piece> layout(float s, int& cols) {
+	float const maxH = (ImGui::GetIO().DisplaySize.y - 2 * MARGIN) / s;
+	std::vector<Piece> out;
+	int col = -1, hint = -1;
+	float y = 0;
+	bool tail = false; // current column started with the rest of a split window
+	for (auto& w : WINDOWS) {
+		auto const list = windowItems(w.name);
+		auto const starts = rowStarts(list);
+		if (starts.empty()) continue;
+		if (w.column != hint) {
+			hint = w.column;
+			if (!tail) ++col, y = 0;
+			tail = false;
+		}
+		size_t r = 0;
+		int part = 0;
+		while (r < starts.size()) {
+			size_t const left = starts.size() - r;
+			int const fit = int((maxH - y - WIN_EXTRA) / ROW_H);
+			size_t take = left;
+			if (int(left) > fit) {
+				bool const fitsFresh = WIN_EXTRA + left * ROW_H <= maxH;
+				if (y > 0 && (fitsFresh || fit < 3)) { // start over in the next column
+					++col, y = 0;
+					continue;
+				}
+				take = size_t(std::max(fit, 1));
+			}
+			size_t const last = r + take < starts.size() ? starts[r + take] : list.size();
+			float const h = WIN_EXTRA + take * ROW_H;
+			out.push_back({&w, part++, starts[r], last, col, h});
+			y += h + COL_GAP;
+			r += take;
+			if (r < starts.size()) ++col, y = 0, tail = true;
+		}
+	}
+	cols = col + 1;
+	return out;
+}
+
+// Largest scale at which the whole layout fits the screen, times Interface Scale.
 static float fitScale() {
 	auto ds = ImGui::GetIO().DisplaySize;
 	if (ds.x <= 0 || ds.y <= 0) return 1.f;
-	float const fit = std::min((ds.x - 2 * MARGIN) / (columnCount() * (COL_W + COL_GAP)), ds.y / 900.f);
-	return std::clamp(fit, 0.3f, 4.f) * opt<float>("ui.scale", 1.f);
+	float const user = opt<float>("ui.scale", 1.f);
+	static ImVec2 cachedFor{-1, -1};
+	static float cached = 1.f;
+	if (cachedFor.x != ds.x || cachedFor.y != ds.y) {
+		cachedFor = ds;
+		int hints = 0;
+		for (auto& w : WINDOWS) hints = std::max(hints, w.column + 1);
+		float s = std::min((ds.x - 2 * MARGIN) / (hints * (COL_W + COL_GAP)), 4.f);
+		for (int cols = 0; s > 0.3f; s *= 0.97f)
+			if (layout(s, cols); cols * (COL_W + COL_GAP) * s <= ds.x - 2 * MARGIN + COL_GAP * s) break;
+		cached = std::clamp(s, 0.3f, 4.f);
+	}
+	return cached * user;
 }
 
 bool menuOpen() { return s_open; }
@@ -403,24 +482,29 @@ static ImVec2 flyOffset(char const* name, float& alpha) {
 }
 static bool animating() { return float(now() - s_toggledAt) < animDur() * (1 + STAGGER); }
 
-static void drawWindow(WindowDef const& w, ImVec2 pos, bool forcePos) {
+static void drawWindow(Piece const& p, std::string const& id, ImVec2 pos, bool forcePos) {
+	auto const& w = *p.w;
+	auto const all = windowItems(w.name);
 	std::vector<Item*> list;
-	for (auto& it : items())
-		if (it.window == w.name && (matches(it) || std::string_view(w.name) == OM_BRAND)) list.push_back(&it);
-	if (list.empty()) return;
+	for (size_t i = p.first; i < p.last; ++i)
+		if (matches(*all[i]) || std::string_view(w.name) == OM_BRAND) list.push_back(all[i]);
+	if (list.empty()) {
+		s_heights.erase(id);
+		return;
+	}
 
 	float const width = COL_W * s_scale;
-	if (forcePos || !s_pos.contains(w.name)) s_pos[w.name] = pos;
+	if (forcePos || !s_pos.contains(id)) s_pos[id] = pos;
 	float alpha;
-	ImVec2 const off = flyOffset(w.name, alpha);
+	ImVec2 const off = flyOffset(id.c_str(), alpha);
 	bool const anim = animating();
-	if (anim || forcePos) ImGui::SetNextWindowPos({s_pos[w.name].x + off.x, s_pos[w.name].y + off.y}, ImGuiCond_Always);
-	float const maxH = std::max(ImGui::GetIO().DisplaySize.y - s_pos[w.name].y - MARGIN, ImGui::GetFrameHeight() * 4);
+	if (anim || forcePos) ImGui::SetNextWindowPos({s_pos[id].x + off.x, s_pos[id].y + off.y}, ImGuiCond_Always);
+	float const maxH = std::max(ImGui::GetIO().DisplaySize.y - s_pos[id].y - MARGIN, ImGui::GetFrameHeight() * 4);
 	ImGui::SetNextWindowSizeConstraints({width, 0}, {width, maxH});
 	ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
-	bool const open = ImGui::Begin(w.name, nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar);
+	bool const open = ImGui::Begin(id.c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar);
 	ImGui::PopStyleVar();
-	if (!anim) s_pos[w.name] = ImGui::GetWindowPos(); // remember where the user dragged it
+	if (!anim) s_pos[id] = ImGui::GetWindowPos(); // remember where the user dragged it
 	// soft drop shadow
 	{
 		auto* bg = ImGui::GetBackgroundDrawList();
@@ -431,7 +515,7 @@ static void drawWindow(WindowDef const& w, ImVec2 pos, bool forcePos) {
 		}
 	}
 	if (!open) {
-		s_heights[w.name] = ImGui::GetWindowHeight();
+		s_heights[id] = ImGui::GetWindowHeight();
 		ImGui::End();
 		return;
 	}
@@ -447,7 +531,7 @@ static void drawWindow(WindowDef const& w, ImVec2 pos, bool forcePos) {
 		}
 	}
 	ImGui::PopStyleVar();
-	s_heights[w.name] = ImGui::GetWindowHeight();
+	s_heights[id] = ImGui::GetWindowHeight();
 	ImGui::End();
 }
 
@@ -466,14 +550,17 @@ static void drawMenu(float alpha) {
 	if (opt<int>("ui.backdrop", 1) == 1)
 		ImGui::GetBackgroundDrawList()->AddRectFilled({0, 0}, ds, IM_COL32(0, 0, 0, int(90 * alpha)));
 
-	int const cols = columnCount();
+	int cols = 0;
+	auto const pieces = layout(s_scale, cols);
 	float const colW = (COL_W + COL_GAP) * s_scale;
 	float const x0 = std::max(MARGIN, (ds.x - cols * colW + COL_GAP * s_scale) / 2); // centre the block
-	float colY[16] = {};
-	for (auto& w : WINDOWS) {
-		ImVec2 pos{x0 + w.column * colW, MARGIN + colY[w.column]};
-		colY[w.column] += (s_heights.contains(w.name) ? s_heights[w.name] : 0.f) + COL_GAP * s_scale;
-		drawWindow(w, pos, force);
+	std::vector<float> colY(cols);
+	for (auto& p : pieces) {
+		// continuation parts share the title but need their own ImGui window
+		std::string const id = p.part ? fmt::format("{}###{}#{}", p.w->name, p.w->name, p.part) : std::string(p.w->name);
+		ImVec2 pos{x0 + p.col * colW, MARGIN + colY[p.col]};
+		colY[p.col] += (s_heights.contains(id) ? s_heights[id] : p.h * s_scale) + COL_GAP * s_scale;
+		drawWindow(p, id, pos, force);
 	}
 }
 
