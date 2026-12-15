@@ -17,9 +17,9 @@ struct WindowDef {
 	int column;
 };
 inline constexpr WindowDef WINDOWS[] = {
-	{OM_BRAND, 0}, {"Screenshot", 0}, {"Bypass", 1}, {"Speedhack", 1}, {"Cosmetic", 2},
-	{"Level", 3}, {"Status", 4}, {"Universal", 5}, {"Cheat Safety", 6}, {"Interface", 6},
-	{"Display", 7}, {"Keybinds", 7}, {"Utility", 8}, {"Replay", 8},
+	{OM_BRAND, 0}, {"Screenshot", 0}, {"Profiles", 0}, {"Bypass", 1}, {"Speedhack", 1}, {"Cosmetic", 2},
+	{"Level", 3}, {"Status", 4}, {"Creator", 4}, {"Universal", 5}, {"Cheat Safety", 6}, {"Interface", 6}, {"Icons", 6},
+	{"Display", 7}, {"Keybinds", 7}, {"Developer", 7}, {"Utility", 8}, {"Replay", 8}, {"Capture", 8},
 };
 
 enum class Kind { Toggle, Button, Custom };
@@ -52,6 +52,9 @@ struct Reg {
 //   static bool& noclip = om::on("noclip");
 void flushAll();
 void registerFlush(std::function<void()> fn);
+// Re-read every cached value from the mod's saved values (after a profile switch).
+void reloadAll();
+void registerReload(std::function<void()> fn);
 
 template <class T>
 std::unordered_map<std::string, T>& store() {
@@ -59,6 +62,9 @@ std::unordered_map<std::string, T>& store() {
 		auto* p = new std::unordered_map<std::string, T>();
 		registerFlush([p] {
 			for (auto& [k, v] : *p) geode::Mod::get()->setSavedValue(k, v);
+		});
+		registerReload([p] {
+			for (auto& [k, v] : *p) v = geode::Mod::get()->getSavedValue<T>(k, v);
 		});
 		return p;
 	}();
@@ -99,6 +105,10 @@ cocos2d::ccColor3B optColorValue(std::string const& key, cocos2d::ccColor3B def)
 // Menu state (ui.cpp).
 bool menuOpen();
 void setMenuOpen(bool);
+
+// Byte patch tied to a toggle: applied while `id` is on. `expect` must match the bytes at
+// GD base + rva (guards against a different GD build); call from $on_mod(Loaded).
+void bindPatch(std::string const& id, uintptr_t rva, std::vector<uint8_t> expect, std::vector<uint8_t> bytes);
 
 // Frame stepper / speed shared state (bypass.cpp & level.cpp)
 float speed(); // effective speedhack multiplier (1 when disabled)

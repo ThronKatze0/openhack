@@ -44,10 +44,15 @@ static Reg r10{{.id = "hide-player", .name = "Hide Player", .window = W, .desc =
 		optCheck("Player 1", "hide-player.p1", true);
 		optCheck("Player 2", "hide-player.p2", true);
 	}}};
-static Reg r11{{.id = "icon-randomiser", .name = "Icon Randomiser", .window = W,
+static Reg r11{{.id = "icon-randomiser", .name = "Icon Randomiser", .window = "Icons",
 	.desc = "Random icons and colours every attempt",
 	.options = [] {
 		optCheck("Icons", "icon-randomiser.icons", true);
+		ImGui::Indent();
+		for (auto m : {"Cube", "Ship", "Ball", "UFO", "Wave", "Robot", "Spider", "Swing"})
+			optCheck(m, fmt::format("icon-randomiser.mode.{}", m), true);
+		optCheck("Locked Icons", "icon-randomiser.locked", true);
+		ImGui::Unindent();
 		optCheck("Colours", "icon-randomiser.colours", true);
 		optCheck("Same Dual Colour", "icon-randomiser.same-dual", false);
 	}}};
@@ -350,14 +355,25 @@ class $modify(CosPlayLayer, PlayLayer) {
 		for (auto p : {m_player1, m_player2}) {
 			if (!p) continue;
 			if (opt<bool>("icon-randomiser.icons", true)) {
-				p->updatePlayerFrame(rnd(gm->countForType(IconType::Cube)));
-				if (p->m_isShip) p->updatePlayerShipFrame(rnd(gm->countForType(IconType::Ship)));
-				if (p->m_isBall) p->updatePlayerRollFrame(rnd(gm->countForType(IconType::Ball)));
-				if (p->m_isBird) p->updatePlayerBirdFrame(rnd(gm->countForType(IconType::Ufo)));
-				if (p->m_isDart) p->updatePlayerDartFrame(rnd(gm->countForType(IconType::Wave)));
-				if (p->m_isRobot) p->updatePlayerRobotFrame(rnd(gm->countForType(IconType::Robot)));
-				if (p->m_isSpider) p->updatePlayerSpiderFrame(rnd(gm->countForType(IconType::Spider)));
-				if (p->m_isSwing) p->updatePlayerSwingFrame(rnd(gm->countForType(IconType::Swing)));
+				// random icon of a type, optionally only from unlocked ones; 0 = leave as is
+				auto pick = [&](IconType t, char const* mode) {
+					if (!opt<bool>(fmt::format("icon-randomiser.mode.{}", mode), true)) return 0;
+					int const n = gm->countForType(t);
+					bool const locked = opt<bool>("icon-randomiser.locked", true);
+					for (int tries = 0; tries < 64; ++tries) {
+						int const id = rnd(n);
+						if (locked || gm->isIconUnlocked(id, t)) return id;
+					}
+					return 0;
+				};
+				if (int i = pick(IconType::Cube, "Cube")) p->updatePlayerFrame(i);
+				if (p->m_isShip) if (int i = pick(IconType::Ship, "Ship")) p->updatePlayerShipFrame(i);
+				if (p->m_isBall) if (int i = pick(IconType::Ball, "Ball")) p->updatePlayerRollFrame(i);
+				if (p->m_isBird) if (int i = pick(IconType::Ufo, "UFO")) p->updatePlayerBirdFrame(i);
+				if (p->m_isDart) if (int i = pick(IconType::Wave, "Wave")) p->updatePlayerDartFrame(i);
+				if (p->m_isRobot) if (int i = pick(IconType::Robot, "Robot")) p->updatePlayerRobotFrame(i);
+				if (p->m_isSpider) if (int i = pick(IconType::Spider, "Spider")) p->updatePlayerSpiderFrame(i);
+				if (p->m_isSwing) if (int i = pick(IconType::Swing, "Swing")) p->updatePlayerSwingFrame(i);
 			}
 			if (opt<bool>("icon-randomiser.colours", true)) {
 				static ccColor3B c1, c2;

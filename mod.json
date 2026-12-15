@@ -5,9 +5,9 @@
 	},
 	"id": "winklerv.openhack",
 	"name": "OpenHack",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "winklerv",
-	"description": "Open-source mod menu: noclip, speedhack, replays, hitboxes, FPS/TPS bypass and 180+ more features.",
+	"description": "Open-source mod menu: noclip, speedhack, replays, hitboxes, FPS/TPS bypass and 300+ more features.",
 	"links": {
 		"source": "https://github.com/ThronKatze0/openhack"
 	},

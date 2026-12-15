@@ -34,7 +34,12 @@ static Reg s2{{.kind = Kind::Custom, .id = "status.scale", .half = true, .name =
 static Reg s3{{.kind = Kind::Custom, .id = "status.opacity", .half = true, .name = "Opacity", .window = W, .draw = [] {
 	ui::dragRow("##sopac", "Opacity %.2fx", opt<float>("status.opacity", 1.f), 0.01f, 0.f, 1.f, ImGui::CalcItemWidth());
 }}};
-static Reg s4{{.id = "status-hide", .name = "Hide Status", .window = W, .desc = "Hides every status label"}};
+static Reg s4{{.id = "status-hide", .half = true, .name = "Hide Status", .window = W, .desc = "Hides every status label"}};
+static Reg s4b{{.kind = Kind::Button, .id = "status-disable-all", .half = true, .name = "Disable All", .window = W,
+	.desc = "Turns every status label off", .action = [] {
+		for (auto& it : items())
+			if (it.window == W && it.kind == Kind::Toggle && it.id != "status-formatting" && it.id != "status-hide") setOn(it.id, false);
+	}}};
 static Reg s5{{.id = "status-message", .name = "Message", .window = W, .desc = "Custom text",
 	.options = [] { optText("Message", "status-message.text", "Hello!"); cornerOpt("status-message"); }}};
 static Reg s6{{.id = "status-testmode", .name = "Testmode", .window = W, .desc = "Shows when playing from a StartPos",
@@ -56,6 +61,8 @@ static Reg s10{{.id = "status-best-run", .name = "Best Run", .window = W,
 	.options = [] {
 		cornerOpt("status-best-run");
 		optCheck("Accurate Percentage", "status-best-run.acc", false);
+		optCheck("Allow Practice Mode", "status-best-run.practice", false);
+		optCheck("Only current spawn", "status-best-run.spawn", false);
 	}}};
 static Reg s11{{.id = "status-noclip-accuracy", .name = "Noclip Accuracy", .window = W, .options = [] { cornerOpt("status-noclip-accuracy"); }}};
 static Reg s12{{.id = "status-noclip-deaths", .name = "Noclip Deaths", .window = W, .options = [] { cornerOpt("status-noclip-deaths"); }}};
@@ -73,6 +80,8 @@ static Reg s20{{.id = "status-position", .name = "Position", .window = W, .optio
 static Reg s21{{.id = "status-velocity", .name = "Velocity", .window = W, .options = [] { cornerOpt("status-velocity"); }}};
 static Reg s22{{.id = "status-dead", .name = "Dead", .window = W, .desc = "Shows whether player 1 is dead",
 	.options = [] { cornerOpt("status-dead"); }}};
+static Reg s24{{.id = "status-seed", .name = "Seed", .window = W, .desc = "Shows the level's random seed",
+	.options = [] { cornerOpt("status-seed"); }}};
 static Reg s23{{.id = "status-replay", .name = "Replay State", .window = W, .options = [] { cornerOpt("status-replay", 3); }}};
 #undef W
 
@@ -181,6 +190,7 @@ public:
 			add("status-clock", buf);
 		}
 		add("status-frame", field("Frame", fmt::format("{}", s.frame)));
+		add("status-seed", field("Seed", fmt::format("{}", pl->m_randomSeed)));
 		if (auto p = pl->m_player1) {
 			add("status-position", fmt::format("X: {:.2f} Y: {:.2f}", p->getPositionX(), p->getPositionY()));
 			add("status-velocity", fmt::format("VX: {:.2f} VY: {:.2f}", p->m_isPlatformer ? p->m_platformerXVelocity : p->m_playerSpeed, p->m_yVelocity));

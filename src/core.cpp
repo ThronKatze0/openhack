@@ -33,6 +33,16 @@ void registerFlush(std::function<void()> fn) {
 void flushAll() {
 	for (auto& f : flushers()) f();
 }
+static std::vector<std::function<void()>>& reloaders() {
+	static std::vector<std::function<void()>> v;
+	return v;
+}
+void registerReload(std::function<void()> fn) {
+	reloaders().push_back(std::move(fn));
+}
+void reloadAll() {
+	for (auto& f : reloaders()) f();
+}
 
 bool& on(std::string const& id) {
 	auto& m = store<bool>();
@@ -129,6 +139,28 @@ bool optColor(char const* label, std::string const& key, ccColor3B def) {
 	if (!ImGui::ColorEdit3(label, f, ImGuiColorEditFlags_NoInputs)) return false;
 	opt<int>(key, toInt(def)) = toInt({GLubyte(f[0] * 255), GLubyte(f[1] * 255), GLubyte(f[2] * 255)});
 	return true;
+}
+
+void bindPatch(std::string const& id, uintptr_t rva, std::vector<uint8_t> expect, std::vector<uint8_t> bytes) {
+	auto* addr = reinterpret_cast<uint8_t*>(base::get() + rva);
+	if (std::memcmp(addr, expect.data(), expect.size()) != 0) {
+		log::error("{}: unexpected bytes at {:#x}, patch skipped", id, rva);
+		return;
+	}
+	auto r = Mod::get()->patch(addr, bytes);
+	if (!r) {
+		log::error("{}: {}", id, r.unwrapErr());
+		return;
+	}
+	Patch* p = r.unwrap();
+	(void)p->toggle(on(id));
+	if (auto it = findItem(id)) {
+		auto prev = it->changed;
+		it->changed = [p, prev](bool v) {
+			(void)p->toggle(v);
+			if (prev) prev(v);
+		};
+	}
 }
 
 } // namespace om

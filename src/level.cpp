@@ -29,6 +29,8 @@ void om::recordClick() {
 	s.maxCps = std::max<int>(s.maxCps, int(s.clicks.size()));
 }
 
+void hitboxOptions(); // hitboxes.cpp
+
 #define W "Level"
 static Reg l1{{.id = "zero-practice-complete", .name = "0% Practice Complete", .window = W,
 	.desc = "Completes a level if you beat it in 1 practice attempt", .cheat = true}};
@@ -47,6 +49,7 @@ static Reg l5{{.id = "auto-deafen", .name = "Auto Deafen", .window = W, .desc = 
 	.options = [] {
 		ui::keyRow("deafkey", "Deafen keybind: ", opt<int>("auto-deafen.key", 0), ImGui::GetFontSize() * 12);
 		optFloat("Deafen at", "auto-deafen.at", 50.f, 0.f, 100.f, "%.0f%%");
+		optFloat("Undeafen at", "auto-deafen.until", 100.f, 0.f, 100.f, "%.0f%%");
 		optCheck("Undeafen on death", "auto-deafen.undeafen-death", true);
 		optCheck("Undeafen on pause", "auto-deafen.undeafen-pause", false);
 		optCheck("Deafen in practice", "auto-deafen.practice", false);
@@ -56,7 +59,10 @@ static Reg l6{{.id = "auto-kill", .name = "Auto Kill", .window = W, .desc = "Kil
 	.options = [] { optFloat("Kill At", "auto-kill.at", 50.f, 0.f, 100.f, "%.2f%%"); }}};
 static Reg l7{{.id = "auto-music-sync", .name = "Auto Music Sync", .window = W,
 	.desc = "Corrects music after a desync, only supports single-song and linear levels", .cheat = true,
-	.options = [] { optInt("Desync Threshold (ms)", "auto-music-sync.ms", 50, 5, 1000); }}};
+	.options = [] {
+		optInt("Desync Threshold (ms)", "auto-music-sync.ms", 50, 5, 1000);
+		optCheck("Always use 2.2 Sync", "auto-music-sync.v22", false);
+	}}};
 static Reg l8{{.id = "auto-pickup-coins", .name = "Auto Pickup Coins", .window = W,
 	.desc = "Automatically collects user & gold coins!", .cheat = true,
 	.options = [] {
@@ -94,6 +100,7 @@ static Reg l23{{.id = "hitbox-multiplier", .name = "Hitbox Multiplier", .window 
 	.options = [] {
 		optFloat("Solids", "hitbox-multiplier.solids", 1.f, 0.f, 5.f, "%.2fx");
 		optFloat("Hazards", "hitbox-multiplier.hazards", 1.f, 0.f, 5.f, "%.2fx");
+		optFloat("Saws", "hitbox-multiplier.saws", 1.f, 0.f, 5.f, "%.2fx");
 		optFloat("Specials", "hitbox-multiplier.specials", 1.f, 0.f, 5.f, "%.2fx");
 	}}};
 static Reg l24{{.id = "instant-complete", .name = "Instant Complete", .window = W, .desc = "Teleports the player to the end of a level", .cheat = true}};
@@ -109,6 +116,7 @@ static Reg l27{{.id = "noclip", .name = "Noclip", .window = W, .desc = "Makes th
 	.options = [] {
 		optCheck("Player 1", "noclip.p1", true);
 		optCheck("Player 2", "noclip.p2", true);
+		optCheck("Safe Mode", "noclip.safe", false);
 		optCheck("Tint on death", "noclip.tint", false);
 		optColor("Tint colour", "noclip.tint-color", {255, 0, 0});
 	}}};
@@ -124,7 +132,11 @@ static Reg l29{{.id = "no-collision", .name = "No Collision", .window = W, .desc
 static Reg l30{{.id = "pause-during-complete", .name = "Pause During Complete", .window = W,
 	.desc = "Lets you pause during the level complete animation"}};
 static Reg l31{{.id = "practice-bug-fix", .name = "Practice Bug Fix", .window = W,
-	.desc = "Saves & restores player velocity in practice mode"}};
+	.desc = "Saves & restores player velocity in practice mode",
+	.options = [] {
+		optCheck("Mirror Fix", "practice-bug-fix.mirror", true);
+		optCheck("Noclip Accuracy", "practice-bug-fix.noclip", true);
+	}}};
 static Reg l32{{.id = "practice-music", .name = "Practice Music", .window = W,
 	.desc = "Unlocks the practice music sync settings", .cheat = true}};
 static Reg l33{{.id = "random-seed", .name = "Random Seed", .window = W,
@@ -135,16 +147,23 @@ static Reg l34{{.id = "replay-last-checkpoint", .name = "Replay Last Checkpoint"
 static Reg l35{{.id = "respawn-time", .name = "Respawn Time", .window = W, .desc = "Changes player respawn time", .cheat = true,
 	.options = [] { optFloat("Respawn Time", "respawn-time.value", 1.f, 0.f, 5.f, "%.2fs"); }}};
 static Reg l36{{.id = "shipcopter", .name = "Shipcopter", .window = W, .desc = "The ship spins like a rotor", .cheat = true}};
-static Reg l37{{.id = "show-hitboxes", .name = "Show Hitboxes", .window = W, .desc = "Visualises level hitboxes", .cheat = true}};
+static Reg l37{{.id = "show-hitboxes", .name = "Show Hitboxes", .window = W, .desc = "Visualises level hitboxes", .cheat = true,
+	.options = [] { hitboxOptions(); }}};
 static Reg l38{{.id = "show-hitboxes-on-death", .name = "Show Hitboxes on Death", .window = W,
 	.desc = "Visualises level hitboxes, only on death", .cheat = true}};
 static Reg l39{{.id = "show-hitboxes-trail", .name = "Show Hitboxes Trail", .window = W,
 	.desc = "Shows a trail of where your player hitbox went during an attempt", .cheat = true,
-	.options = [] { optInt("Trail length (steps)", "show-hitboxes-trail.len", 240, 1, 100000); }}};
+	.options = [] {
+		optInt("Trail length (steps)", "show-hitboxes-trail.len", 240, 1, 100000);
+		optCheck("Uncapped length in Editor", "show-hitboxes-trail.editor", false);
+	}}};
 static Reg l40{{.id = "show-layout", .name = "Show Layout", .window = W, .desc = "Removes all decoration and colour from levels", .cheat = true}};
 static Reg l41{{.id = "show-trajectory", .name = "Show Trajectory", .window = W,
 	.desc = "Predicts the future path of the player, not 100% accurate", .cheat = true,
-	.options = [] { optInt("Draw length (steps)", "show-trajectory.len", 240, 10, 2000); }}};
+	.options = [] {
+		optInt("Draw length (steps)", "show-trajectory.len", 240, 10, 2000);
+		optCheck("Performance mode", "show-trajectory.perf", false);
+	}}};
 static Reg l42{{.id = "show-triggers", .name = "Show Triggers", .window = W, .desc = "Shows triggers in level", .cheat = true}};
 static Reg l43{{.id = "smart-startpos", .name = "Smart StartPos", .window = W,
 	.desc = "Automatically sets gamemode, speed, size & border for a StartPos", .cheat = true,
@@ -156,10 +175,15 @@ static Reg l43{{.id = "smart-startpos", .name = "Smart StartPos", .window = W,
 		optCheck("Gravity", "smart-startpos.gravity", true);
 		optCheck("Dual", "smart-startpos.dual", true);
 	}}};
+static Reg l45{{.id = "show-level-password", .name = "Show Level Password", .window = W, .desc = "Shows the level password on the level page"}};
 static Reg l44{{.id = "startpos-switcher", .name = "StartPos Switcher", .window = W,
 	.desc = "Lets you switch between multiple start positions in-level", .cheat = true,
 	.options = [] {
+		float const w = ImGui::GetFontSize() * 12;
+		ui::keyRow("spl", "Previous StartPos: ", opt<int>("startpos-switcher.prev", KEY_Left), w);
+		ui::keyRow("spr", "Next StartPos: ", opt<int>("startpos-switcher.next", KEY_Right), w);
 		optCheck("Use A/D Keybinds", "startpos-switcher.ad", false);
+		optCheck("Show Percentages", "startpos-switcher.pct", false);
 		optCheck("Hide interface", "startpos-switcher.hide", false);
 		optCheck("Don't ignore disabled", "startpos-switcher.disabled", false);
 		optCheck("Switch after death", "startpos-switcher.after-death", false);
@@ -289,7 +313,17 @@ class $modify(LvlGame, GJBaseGameLayer) {
 	void collisionCheckObjects(PlayerObject* p, std::vector<GameObject*>* objs, int count, float dt) {
 		bool const prev = m_isPracticeMode;
 		if (on("collect-coins-in-practice") && !s_simulating) m_isPracticeMode = false;
+		// saws collide by radius, not by their rect: scale it for the duration of the check
+		float const saws = on("hitbox-multiplier") && objs ? opt<float>("hitbox-multiplier.saws", 1.f) : 1.f;
+		std::vector<std::pair<GameObject*, float>> radii;
+		if (saws != 1.f)
+			for (int i = 0; i < count && i < int(objs->size()); ++i)
+				if (auto o = (*objs)[i]; o && o->m_objectRadius > 0.f) {
+					radii.emplace_back(o, o->m_objectRadius);
+					o->m_objectRadius *= saws;
+				}
 		GJBaseGameLayer::collisionCheckObjects(p, objs, count, dt);
+		for (auto& [o, r] : radii) o->m_objectRadius = r;
 		m_isPracticeMode = prev;
 	}
 
@@ -362,7 +396,9 @@ class $modify(GameObject) {
 			case GameObjectType::Solid:
 			case GameObjectType::Slope: m = opt<float>("hitbox-multiplier.solids", 1.f); break;
 			case GameObjectType::Hazard:
-			case GameObjectType::AnimatedHazard: m = opt<float>("hitbox-multiplier.hazards", 1.f); break;
+			case GameObjectType::AnimatedHazard:
+				m = opt<float>(m_objectRadius > 0.f ? "hitbox-multiplier.saws" : "hitbox-multiplier.hazards", 1.f);
+				break;
 			case GameObjectType::Decoration: return r;
 			default: m = opt<float>("hitbox-multiplier.specials", 1.f); break;
 		}
@@ -397,6 +433,9 @@ class $modify(LvlPlayer, PlayerObject) {
 struct CpState {
 	double yVel[2], xVel[2];
 	float rot[2];
+	bool flipped;
+	float cameraFlip;
+	int noclipFrames, noclipDeathFrames, noclipDeaths;
 };
 
 class $modify(LvlPlay, PlayLayer) {
@@ -411,6 +450,7 @@ class $modify(LvlPlay, PlayLayer) {
 		Ref<CCDrawNode> trajectory;
 		Ref<PlayerObject> ghost;
 		bool completed = false, cleanPractice = false, startedAtZero = true, pendingSwitch = false;
+		StartPosObject* bestSpawn = nullptr; // spawn the best run was set from
 		int pendingDir = 0;
 	};
 
@@ -425,7 +465,7 @@ class $modify(LvlPlay, PlayLayer) {
 
 	void withSafeMode(auto&& fn) {
 		bool const prev = m_isTestMode;
-		if (safeMode()) m_isTestMode = true;
+		if (safeMode() || (on("noclip") && opt<bool>("noclip.safe", false))) m_isTestMode = true;
 		fn();
 		m_isTestMode = prev;
 	}
@@ -501,7 +541,10 @@ class $modify(LvlPlay, PlayLayer) {
 		s.dead = true;
 		f->cleanPractice = false;
 		float const pct = getCurrentPercent();
-		if (pct - s.runStart > s.bestTo - s.bestFrom) {
+		if (std::exchange(f->bestSpawn, m_startPosObject) != m_startPosObject && opt<bool>("status-best-run.spawn", false))
+			s.bestFrom = s.bestTo = 0; // new spawn: start the best run over
+		bool const countRun = !m_isPracticeMode || opt<bool>("status-best-run.practice", false);
+		if (countRun && pct - s.runStart > s.bestTo - s.bestFrom) {
 			s.bestFrom = s.runStart;
 			s.bestTo = pct;
 		}
@@ -644,6 +687,10 @@ class $modify(LvlPlay, PlayLayer) {
 				st.xVel[i] = ps[i]->m_platformerXVelocity;
 				st.rot[i] = ps[i]->getRotation();
 			}
+		st.flipped = m_gameState.m_isFlipped;
+		st.cameraFlip = m_cameraFlip;
+		auto& s = session();
+		st.noclipFrames = s.noclipFrames, st.noclipDeathFrames = s.noclipDeathFrames, st.noclipDeaths = s.noclipDeaths;
 		m_fields->cpStates[cp] = st;
 	}
 
@@ -665,6 +712,15 @@ class $modify(LvlPlay, PlayLayer) {
 				ps[i]->m_platformerXVelocity = it->second.xVel[i];
 				ps[i]->setRotation(it->second.rot[i]);
 			}
+		// ponytail: restores the flip state only, not a mirror transition still animating at the checkpoint
+		if (opt<bool>("practice-bug-fix.mirror", true)) {
+			m_gameState.m_isFlipped = it->second.flipped;
+			m_cameraFlip = it->second.cameraFlip;
+		}
+		if (opt<bool>("practice-bug-fix.noclip", true)) {
+			auto& s = session();
+			s.noclipFrames = it->second.noclipFrames, s.noclipDeathFrames = it->second.noclipDeathFrames, s.noclipDeaths = it->second.noclipDeaths;
+		}
 	}
 
 	void postUpdate(float dt) {
@@ -702,11 +758,15 @@ class $modify(LvlPlay, PlayLayer) {
 			PlayLayer::destroyPlayer(m_player1, nullptr);
 		}
 		if (on("auto-deafen") && !m_player1->m_isDead && (!m_isPracticeMode || opt<bool>("auto-deafen.practice", false)) &&
-			(!m_startPosObject || opt<bool>("auto-deafen.startpos", false)) && getCurrentPercent() >= opt<float>("auto-deafen.at", 50.f))
-			setDeafen(true);
+			(!m_startPosObject || opt<bool>("auto-deafen.startpos", false)) && getCurrentPercent() >= opt<float>("auto-deafen.at", 50.f)) {
+			float const until = opt<float>("auto-deafen.until", 100.f);
+			setDeafen(until >= 100.f || getCurrentPercent() < until);
+		}
 		if (on("auto-music-sync") && m_started && !m_isPaused && !m_player1->m_isDead && !m_isPracticeMode) musicSync();
-		if (on("show-trajectory")) drawTrajectory();
-		else if (f->trajectory) f->trajectory->clear();
+		// Performance mode: re-simulate every 4th frame only
+		if (on("show-trajectory")) {
+			if (!opt<bool>("show-trajectory.perf", false) || s.frame % 4 == 0) drawTrajectory();
+		} else if (f->trajectory) f->trajectory->clear();
 		updateSwitcherLabel();
 	}
 
@@ -725,7 +785,10 @@ class $modify(LvlPlay, PlayLayer) {
 	void musicSync() {
 		auto fmod = FMODAudioEngine::get();
 		if (!fmod->isMusicPlaying(0)) return;
-		double const expected = (m_gameState.m_levelTime + m_levelSettings->m_songOffset) * 1000.0;
+		// levels saved before 2.2 have no timestamp and sync by position (legacy)
+		bool const legacy = !opt<bool>("auto-music-sync.v22", false) && m_level && m_level->m_timestamp == 0;
+		double const t = legacy ? timeForPos(m_player1->getPosition(), 0, 0, false, 0) : m_gameState.m_levelTime;
+		double const expected = (t + m_levelSettings->m_songOffset) * 1000.0;
 		double const actual = fmod->getMusicTimeMS(0);
 		if (std::abs(expected - actual) > opt<int>("auto-music-sync.ms", 50)) fmod->setMusicTimeMS(unsigned(std::max(0.0, expected)), true, 0);
 	}
@@ -828,7 +891,10 @@ class $modify(LvlPlay, PlayLayer) {
 		auto it = std::ranges::find(v, m_startPosObject);
 		int const idx = it == v.end() ? 0 : int(it - v.begin()) + 1;
 		f->spLabel->setVisible(true);
-		f->spLabel->setString(fmt::format("< {}/{} >", idx, v.size()).c_str());
+		std::string text = fmt::format("{}/{}", idx, v.size());
+		if (opt<bool>("startpos-switcher.pct", false) && m_levelLength > 0.f)
+			text += fmt::format(" ({:.0f}%)", idx ? std::clamp(v[idx - 1]->getPositionX() / m_levelLength * 100.f, 0.f, 100.f) : 0.f);
+		f->spLabel->setString(("< " + text + " >").c_str());
 	}
 };
 
@@ -855,9 +921,10 @@ $execute {
 		}
 		if (on("startpos-switcher") && !pl->m_isPlatformer) {
 			bool const ad = opt<bool>("startpos-switcher.ad", false);
-			auto left = ad ? KEY_A : KEY_Left, right = ad ? KEY_D : KEY_Right;
-			if (e.key == left || e.key == right) {
-				static_cast<LvlPlay*>(pl)->requestSwitch(e.key == right ? 1 : -1);
+			int const left = ad ? int(KEY_A) : opt<int>("startpos-switcher.prev", KEY_Left);
+			int const right = ad ? int(KEY_D) : opt<int>("startpos-switcher.next", KEY_Right);
+			if (k == left || k == right) {
+				static_cast<LvlPlay*>(pl)->requestSwitch(k == right ? 1 : -1);
 				return true;
 			}
 		}

@@ -326,9 +326,10 @@ static void tintBackgrounds(CCNode* n, CCTexture2D* tex, ccColor3B c, int depth)
 	}
 }
 static void tintScene(CCScene* scene) {
-	if (!on("custom-background") || !scene || typeinfo_cast<CCTransitionScene*>(scene)) return;
+	bool const custom = on("custom-background");
+	if ((!custom && !on("transparent-bg")) || !scene || typeinfo_cast<CCTransitionScene*>(scene)) return;
 	if (auto tex = CCTextureCache::get()->textureForKey("GJ_gradientBG.png"))
-		tintBackgrounds(scene, tex, optColorValue("custom-background.color", {255, 255, 255}), 0);
+		tintBackgrounds(scene, tex, custom ? optColorValue("custom-background.color", {255, 255, 255}) : ccColor3B{255, 255, 255}, 0);
 }
 // GD hands most scenes over inside a transition, which keeps the new scene outside its children.
 class $modify(CCTransitionScene) {

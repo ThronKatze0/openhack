@@ -211,16 +211,21 @@ bool keyRow(char const* id, char const* prefix, int& key, float width) {
 
 // ---- keybinds ------------------------------------------------------------------------------
 
+static std::map<std::string, int> parseBinds() {
+	std::map<std::string, int> r;
+	std::istringstream in(opt<std::string>("keybinds"));
+	std::string id;
+	int key;
+	while (in >> id >> key) r[id] = key;
+	return r;
+}
 static std::map<std::string, int>& binds() {
-	static std::map<std::string, int> m = [] {
-		std::map<std::string, int> r;
-		std::istringstream in(opt<std::string>("keybinds"));
-		std::string id;
-		int key;
-		while (in >> id >> key) r[id] = key;
-		return r;
+	static std::map<std::string, int>* m = [] {
+		auto* p = new std::map<std::string, int>(parseBinds());
+		registerReload([p] { *p = parseBinds(); });
+		return p;
 	}();
-	return m;
+	return *m;
 }
 static void saveBinds() {
 	std::string s;
