@@ -31,9 +31,38 @@ FPS and TPS bypass, a configurable status display, and plenty more.
 
 ## Installation
 
+There are two ways to install OpenHack. Pick one.
+
+| | Standalone | Geode mod |
+|---|---|---|
+| For | Anyone who wants a one-click install | People who already use Geode mods |
+| Download | `OpenHack-Setup.exe` (Windows) or `openhack-install.sh` (Linux) | `winklerv.openhack.geode` |
+| Geode | Comes bundled, installed for you if missing | Install it yourself |
+
+### Standalone
+
+**Windows:** download `OpenHack-Setup.exe` from the [latest release](https://github.com/ThronKatze0/openhack/releases/latest)
+and run it. It finds your Steam copy of Geometry Dash, or asks you for the folder. Then start the game and press **Tab**.
+
+**Linux (Steam + Proton):**
+
+```sh
+chmod +x openhack-install.sh
+./openhack-install.sh                          # finds GD in your Steam libraries
+./openhack-install.sh "/path/to/Geometry Dash" # or tell it where GD is
+```
+
+If the script installed the Geode loader, set the Geometry Dash launch options in Steam
+(right-click → *Properties* → *Launch Options*) to `WINEDLLOVERRIDES="xinput1_4=n,b" %command%`.
+
+**Updating / uninstalling:** run the installer again. On Windows it offers *update* or *uninstall*; on Linux add
+`--uninstall`. Uninstalling removes OpenHack but keeps the Geode loader, since other mods may use it.
+
+### Geode mod
+
 OpenHack isn't on the Geode mod browser, so you add it by hand. It takes about two minutes.
 
-### 1. Install Geode
+#### 1. Install Geode
 
 If you already use Geode mods, skip to step 2.
 
@@ -43,12 +72,12 @@ If you already use Geode mods, skip to step 2.
 
 > OpenHack needs **Geometry Dash 2.2091** and **Geode 6.1.0 or newer**, on Windows.
 
-### 2. Download OpenHack
+#### 2. Download OpenHack
 
 Open the [latest release](https://github.com/ThronKatze0/openhack/releases/latest) and download
 **`winklerv.openhack.geode`** under *Assets*. Don't unzip it: Geode loads the `.geode` file as it is.
 
-### 3. Put it in your mods folder
+#### 3. Put it in your mods folder
 
 **The easy way, from inside the game:**
 
@@ -64,7 +93,7 @@ Open the [latest release](https://github.com/ThronKatze0/openhack/releases/lates
 | Steam on Linux (Proton) | `~/.local/share/Steam/steamapps/common/Geometry Dash/geode/mods` |
 | Other install | `<your Geometry Dash folder>\geode\mods` |
 
-### 4. Restart the game
+#### 4. Restart the game
 
 Close Geometry Dash completely and start it again. In the game, press **Tab** to open OpenHack.
 
@@ -197,7 +226,11 @@ geode build
 ```sh
 ./build.sh            # first run downloads the SDK and cross tools (~1 GB)
 ./build.sh --install  # also copies the .geode into your GD mods folder
+./build.sh --dist     # also builds dist/OpenHack-Setup.exe and dist/openhack-install.sh
 ```
+
+The standalone installers bundle the Geode loader from your SDK (`$GEODE_SDK/bin/<version>`) together with the mod.
+Their sources are in `installer/`.
 
 Source layout:
 
